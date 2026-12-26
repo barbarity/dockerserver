@@ -184,8 +184,9 @@ Lets people outside the LAN open Immich share links, and optionally upload to th
 - **Tunnel routes**, in this order, both on `share.jomafamily.com`:
   1. Path `^/upload` → `http://immich-public-upload:3000`
   2. No path → `http://immich-public-proxy:3000`
-- **Cache rule**: bypass the cache for `/share/video/*`, `/share/*/download` and `/s/*/download`.
+- **Cache rule**: bypass the cache for the whole hostname, so videos and downloads work and Cloudflare keeps no copies.
 - **Check**: `/share/healthcheck` answers `ok` and `/upload/healthcheck` answers `upload-ok`.
+- **Firewall**: `vm/firewall/` limits the `edge` network to the internet. Copy `edge-firewall.sh` to `/usr/local/sbin/` and `edge-firewall.service` to `/etc/systemd/system/` on the VM, then run `systemctl enable --now edge-firewall`.
 - **Uploads** need "Allow public user to upload" on the share link. Files go to the link owner's library, so use a separate Immich user with a quota for upload albums.
 
 ⚠️ Never add a tunnel route to `immich-server` or any other service.

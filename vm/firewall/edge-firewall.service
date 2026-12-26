@@ -1,0 +1,13 @@
+[Unit]
+Description=Keep the public Docker network (br-edge) away from the LAN
+After=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/edge-firewall.sh
+ExecStop=/usr/local/sbin/edge-firewall.sh remove
+
+[Install]
+WantedBy=multi-user.target docker.service
