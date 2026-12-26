@@ -94,6 +94,8 @@ Anyone who controls the Cloudflare account could add a route to other services o
 
 1. **Create the tunnel.** Go to **Networking > Tunnels > Create Tunnel** and name it `immich-share`. Don't run the install command it shows. Copy the long string at the end: that is the token.
 2. **Deploy.** Set `CLOUDFLARE_TUNNEL_TOKEN` in the `vm` stack in Portainer and redeploy. The tunnel should show as **Healthy**.
+
+   If the `cloudflared` log says `"cloudflared tunnel run" requires the ID or name of the tunnel`, the token is empty in the container. Check the variable name in the stack, then remove the `cloudflared` container (it stores nothing) and redeploy the stack so it is created again.
 3. **Add the routes.** Open the tunnel, then **Routes > Add route > Published application**. Add both in this order:
 
    | Subdomain | Domain | Path | Service URL |
