@@ -234,7 +234,7 @@ services:
   # (read the release notes, bump IMMICH_VERSION, redeploy the stack).
 
   immich-server:
-    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v3}
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v4}
     container_name: immich-server
     # Run as the NAS user so writes to the NFS library are not root-squashed.
     user: "${PUID}:${PGID}"
@@ -247,6 +247,8 @@ services:
       - REDIS_HOSTNAME=immich-redis
     volumes:
       - ${IMMICH_UPLOAD_LOCATION:-/mnt/data/photos}:/data
+      # New in v4: data Immich downloads (e.g. map data). Create it owned by PUID:PGID.
+      - ${DOCKER_ROOT}/immich/cache:/cache
       - /etc/localtime:/etc/localtime:ro
     ports:
       - 2283:2283
@@ -263,7 +265,7 @@ services:
       - com.centurylinklabs.watchtower.enable=false
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v3}
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v4}
     container_name: immich-machine-learning
     environment:
       - TZ=${TIMEZONE}
