@@ -310,9 +310,6 @@ services:
     command: tunnel --no-autoupdate run
     environment:
       - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
-    dns: # public DNS: vm/firewall blocks this network from the LAN, router included
-      - 1.1.1.1
-      - 1.0.0.1
     networks:
       - edge # not on the default network, so it can't resolve the other containers
     restart: unless-stopped
@@ -371,5 +368,3 @@ networks:
         - subnet: 172.24.0.0/16
           gateway: 172.24.0.1
   edge: # cloudflared and the two public Immich proxies
-    driver_opts:
-      com.docker.network.bridge.name: br-edge # fixed name, matched by vm/firewall
