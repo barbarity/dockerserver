@@ -300,9 +300,71 @@ services:
     labels:
       - com.centurylinklabs.watchtower.enable=false
 
+  # --- Public photo sharing. The only services reachable from the internet, through
+  # an outbound Cloudflare Tunnel (no router ports). Never add a tunnel route to
+  # immich-server or any other service. ---
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - edge # not on the default network, so it can't resolve the other containers
+    restart: unless-stopped
+
+  immich-public-proxy:
+    # Read-only gallery for Immich share links. No ports: only cloudflared reaches it.
+    image: alangrainger/immich-public-proxy:4
+    container_name: immich-public-proxy
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    environment:
+      IMMICH_URL: http://immich-server:2283
+      PUBLIC_BASE_URL: https://share.jomafamily.com
+      # allowDownload 1 = follow each link's own download setting in Immich.
+      # trustProxy 1 = cloudflared: rate limits count each visitor separately.
+      CONFIG: '{"ipp": {"allowDownload": 1, "trustProxy": 1}}'
+    healthcheck:
+      test: curl -sf -m 4 http://localhost:3000/share/healthcheck -o /dev/null || exit 1
+      start_period: 10s
+      timeout: 5s
+    networks:
+      - default
+      - edge
+    restart: unless-stopped
+
+  immich-public-upload:
+    # Visitor uploads, only for links with "Allow public user to upload" on.
+    image: alangrainger/immich-public-proxy-upload:4
+    container_name: immich-public-upload
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    environment:
+      IMMICH_URL: http://immich-server:2283
+      PUBLIC_BASE_URL: https://share.jomafamily.com
+      # 50 MB chunks: Cloudflare refuses requests over 100 MB.
+      CONFIG: '{"ipp": {"trustProxy": 1, "upload": {"chunkSize": 50}}}'
+    healthcheck:
+      test: curl -sf -m 4 http://localhost:3000/healthcheck -o /dev/null || exit 1
+      start_period: 10s
+      timeout: 5s
+    networks:
+      - default
+      - edge
+    restart: unless-stopped
+
 networks:
   default:
     ipam:
       config:
         - subnet: 172.24.0.0/16
           gateway: 172.24.0.1
+  edge: # cloudflared and the two public Immich proxies
