@@ -119,6 +119,30 @@ services:
       - traefik.http.routers.bazarr.rule=Host(`bazarr.${DOMAIN}`)
       - traefik.http.services.bazarr.loadbalancer.server.port=6767
 
+  lingarr:
+    # Translates English subtitles to Lithuanian when Bazarr finds none.
+    image: lingarr/lingarr:latest
+    container_name: lingarr
+    # No PUID/PGID support: run as the NAS user so writes over NFS are not root-squashed.
+    user: "${PUID}:${PGID}"
+    # Everything else (Radarr/Sonarr, translator, languages) is set in the web UI and
+    # stored in the SQLite database under /app/config.
+    environment:
+      - TZ=${TIMEZONE}
+      - ASPNETCORE_URLS=http://+:9876
+      - DB_CONNECTION=sqlite
+    volumes:
+      - ${DOCKER_ROOT}/lingarr/config:/app/config
+      # Same mapping as Radarr/Sonarr: Lingarr uses the file paths they report.
+      - ${DATA_ROOT}:/data
+    ports:
+      - 9876:9876
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.lingarr.rule=Host(`lingarr.${DOMAIN}`)
+      - traefik.http.services.lingarr.loadbalancer.server.port=9876
+
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
