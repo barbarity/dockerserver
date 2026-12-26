@@ -334,8 +334,10 @@ services:
       CONFIG: '{"ipp": {"allowDownload": 1, "trustProxy": 1, "showHomePage": false}}'
     healthcheck:
       test: curl -sf -m 4 http://localhost:3000/share/healthcheck -o /dev/null || exit 1
-      start_period: 10s
+      start_period: 5m # Immich can start slowly after an upgrade; healthy as soon as it answers
       timeout: 5s
+    depends_on:
+      - immich-server
     networks:
       - default
       - edge
@@ -357,8 +359,10 @@ services:
       CONFIG: '{"ipp": {"trustProxy": 1, "upload": {"chunkSize": 50}}}'
     healthcheck:
       test: curl -sf -m 4 http://localhost:3000/healthcheck -o /dev/null || exit 1
-      start_period: 10s
+      start_period: 5m # Immich can start slowly after an upgrade; healthy as soon as it answers
       timeout: 5s
+    depends_on:
+      - immich-server
     networks:
       - default
       - edge
