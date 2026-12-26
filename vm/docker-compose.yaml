@@ -328,7 +328,8 @@ services:
       PUBLIC_BASE_URL: https://share.jomafamily.com
       # allowDownload 1 = follow each link's own download setting in Immich.
       # trustProxy 1 = cloudflared: rate limits count each visitor separately.
-      CONFIG: '{"ipp": {"allowDownload": 1, "trustProxy": 1}}'
+      # showHomePage false = no page at the root address, only share links answer.
+      CONFIG: '{"ipp": {"allowDownload": 1, "trustProxy": 1, "showHomePage": false}}'
     healthcheck:
       test: curl -sf -m 4 http://localhost:3000/share/healthcheck -o /dev/null || exit 1
       start_period: 10s
