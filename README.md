@@ -171,7 +171,7 @@ claude mcp add --transport http actual-budget http://<home-server-ip>:3031/mcp \
 Self-hosted photo and video library ([Immich](https://immich.app/)), on the Docker VM at `https://photos.${DOMAIN}` (LAN port `2283`).
 - **Containers**: `immich-server`, `immich-machine-learning` (search/faces), `immich-redis` (Valkey), `immich-db` (Postgres with VectorChord)
 - **Library**: `${IMMICH_UPLOAD_LOCATION}` (default `/mnt/data/photos`, i.e. `/volume1/data/photos` on the NAS over NFS). Create that folder on the NAS first; the server runs as `PUID:PGID` so NFS does not squash writes.
-- **Database and model cache**: `${DOCKER_ROOT}/immich/postgres` and `${DOCKER_ROOT}/immich/model-cache` on the VM's local disk. Immich does not support network shares for the database.
+- **Database and caches**: `${DOCKER_ROOT}/immich/postgres`, `${DOCKER_ROOT}/immich/model-cache` and `${DOCKER_ROOT}/immich/cache` on the VM's local disk. Create `cache` first: `sudo install -d -o 1028 -g 65536 /opt/docker/immich/cache`. Immich does not support network shares for the database.
 - **Environment**: `IMMICH_VERSION`, `IMMICH_UPLOAD_LOCATION`, `IMMICH_DB_PASSWORD` (see `vm/.env.sample`)
 - **Upgrades are manual**: Watchtower is disabled on these containers. Read the release notes, bump `IMMICH_VERSION`, redeploy the stack.
 - **Backups**: the library is on the NAS (cover `/volume1/data/photos` in your NAS backup); the database holds albums, users, share links and face names, which can't be rebuilt from the files. Immich's built-in DB dumps are written into the library (`backups` folder), so check they are enabled and covered by the same backup.
