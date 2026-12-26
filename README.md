@@ -1,5 +1,7 @@
 # Docker Compose Configuration for Media and Automation Services
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how everything fits together, the settings made outside this repo and how to rebuild it.
+
 ## Layout
 
 The services are split into two Portainer Git stacks:
@@ -172,7 +174,7 @@ Self-hosted photo and video library ([Immich](https://immich.app/)), on the Dock
 - **Database and model cache**: `${DOCKER_ROOT}/immich/postgres` and `${DOCKER_ROOT}/immich/model-cache` on the VM's local disk. Immich does not support network shares for the database.
 - **Environment**: `IMMICH_VERSION`, `IMMICH_UPLOAD_LOCATION`, `IMMICH_DB_PASSWORD` (see `vm/.env.sample`)
 - **Upgrades are manual**: Watchtower is disabled on these containers. Read the release notes, bump `IMMICH_VERSION`, redeploy the stack.
-- **Backups**: the library is on the NAS (cover `/volume1/data/photos` in your NAS backup); the database is regenerable-but-slow, so also back up `${DOCKER_ROOT}/immich/postgres` or use Immich's built-in DB dumps (written into the library).
+- **Backups**: the library is on the NAS (cover `/volume1/data/photos` in your NAS backup); the database holds albums, users, share links and face names, which can't be rebuilt from the files. Immich's built-in DB dumps are written into the library (`backups` folder), so check they are enabled and covered by the same backup.
 - First user to register becomes admin. Set the external domain in Administration > Settings > Server Settings to `https://share.jomafamily.com` so share links use the public proxy (see below).
 
 ---
@@ -181,12 +183,7 @@ Self-hosted photo and video library ([Immich](https://immich.app/)), on the Dock
 Lets people outside the LAN open Immich share links, and optionally upload to them, at `https://share.jomafamily.com`. Immich itself stays private.
 - **Containers**: `cloudflared` (outbound tunnel, no router ports), `immich-public-proxy` (read-only gallery), `immich-public-upload` (visitor uploads)
 - **Environment**: `CLOUDFLARE_TUNNEL_TOKEN` (see `vm/.env.sample`)
-- **Tunnel routes**, in this order, both on `share.jomafamily.com`:
-  1. Path `^/upload` → `http://immich-public-upload:3000`
-  2. No path → `http://immich-public-proxy:3000`
-- **Cache rule**: bypass the cache for the whole hostname, so videos and downloads work and Cloudflare keeps no copies.
-- **Check**: `/share/healthcheck` answers `ok` and `/upload/healthcheck` answers `upload-ok`.
-- **Uploads** need "Allow public user to upload" on the share link. Files go to the link owner's library, so use a separate Immich user with a quota for upload albums.
+- **Setup, checks and reasons**: [ARCHITECTURE.md](ARCHITECTURE.md#public-photo-sharing)
 
 ⚠️ Never add a tunnel route to `immich-server` or any other service.
 
